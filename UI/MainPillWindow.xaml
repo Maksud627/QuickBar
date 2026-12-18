@@ -1,0 +1,330 @@
+<Window x:Class="QuickBar.UI.MainPillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuickBar"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Grid x:Name="RootGrid" Margin="2">
+        <!-- Non-focus-stealing floating micro-toast -->
+        <Popup x:Name="ToastPopup"
+               PlacementTarget="{Binding ElementName=ControlsCapsule}"
+               Placement="Left"
+               HorizontalOffset="-8"
+               AllowsTransparency="True"
+               StaysOpen="True"
+               Focusable="False"
+               IsHitTestVisible="False">
+            <Border x:Name="ToastBadge"
+                    Background="#EE1D2330"
+                    BorderBrush="{StaticResource LiquidGlassBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="11,4">
+                <TextBlock x:Name="ToastText" Text="VOL 80%" FontSize="11" FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Text, Segoe UI"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+            </Border>
+        </Popup>
+
+        <StackPanel x:Name="CapsulesPanel" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+            <!-- STATS LIQUID GLASS CAPSULE: CPU, GPU, RAM, Disk, Network -->
+            <Border x:Name="StatsCapsule"
+                    Height="46"
+                    CornerRadius="23"
+                    Background="{StaticResource LiquidGlassFillBrush}"
+                    BorderBrush="{StaticResource LiquidGlassBorderBrush}"
+                    BorderThickness="1"
+                    Margin="0,0,7,0"
+                    MouseLeftButtonDown="OnCapsuleMouseLeftButtonDown"
+                    MouseMove="OnCapsuleMouseMove"
+                    MouseLeftButtonUp="OnCapsuleMouseLeftButtonUp"
+                    MouseRightButtonUp="OnCapsuleMouseRightButtonUp">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="StatsShadow" BlurRadius="14" ShadowDepth="2" Opacity="0.38" Color="#000000"/>
+                </Border.Effect>
+
+                <Grid>
+                    <!-- Inner Liquid Glass Specular Sheen -->
+                    <Border x:Name="StatsSheen" CornerRadius="22" Background="{StaticResource LiquidGlassSheenBrush}" IsHitTestVisible="False"/>
+
+                    <StackPanel x:Name="StatsInnerStack" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10,0,12,0">
+                        <!-- Subtle Drag Grip -->
+                        <Grid x:Name="DragGrip" Width="8" Height="16" Margin="0,0,6,0"
+                              VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="SizeAll" Background="Transparent"
+                              RenderTransformOrigin="0.5,0.5"
+                              ToolTip="Drag to reposition">
+                            <Grid.RenderTransform>
+                                <RotateTransform x:Name="DragGripRotate" Angle="0"/>
+                            </Grid.RenderTransform>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Grid.Row="0" Grid.Column="0" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                            <Ellipse Grid.Row="0" Grid.Column="1" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                            <Ellipse Grid.Row="1" Grid.Column="0" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                            <Ellipse Grid.Row="1" Grid.Column="1" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                            <Ellipse Grid.Row="2" Grid.Column="0" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                            <Ellipse Grid.Row="2" Grid.Column="1" Width="2.2" Height="2.2" Fill="#66FFFFFF"/>
+                        </Grid>
+
+                        <!-- Clickable Metrics Strip -->
+                        <Button x:Name="SystemStatsBtn"
+                                Style="{StaticResource PillIconButton}"
+                                Padding="4,2"
+                                Click="OnSystemButtonClick"
+                                ToolTip="Click for System Monitor details &amp; QuickBar Settings">
+                            <StackPanel x:Name="MetricsStack" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                <!-- CPU -->
+                                <StackPanel x:Name="CpuCol" Width="34" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,4,0">
+                                    <TextBlock Text="CPU" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Center"
+                                               Foreground="#D8E2F0" LineHeight="9.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <TextBlock x:Name="CpuText" Text="0%" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="{StaticResource MetricGreenBrush}" Margin="0,1,0,2"
+                                               LineHeight="12.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <Border Width="24" Height="2.5" CornerRadius="1.25" Background="#36FFFFFF" HorizontalAlignment="Center" ClipToBounds="True">
+                                        <Border x:Name="CpuBar" Width="0" Height="2.5" CornerRadius="1.25" HorizontalAlignment="Left" Background="{StaticResource MetricGreenBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- GPU -->
+                                <StackPanel x:Name="GpuCol" Width="34" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,4,0">
+                                    <TextBlock Text="GPU" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Center"
+                                               Foreground="#D8E2F0" LineHeight="9.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <TextBlock x:Name="GpuText" Text="0%" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="{StaticResource MetricGreenBrush}" Margin="0,1,0,2"
+                                               LineHeight="12.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <Border Width="24" Height="2.5" CornerRadius="1.25" Background="#36FFFFFF" HorizontalAlignment="Center" ClipToBounds="True">
+                                        <Border x:Name="GpuBar" Width="0" Height="2.5" CornerRadius="1.25" HorizontalAlignment="Left" Background="{StaticResource MetricGreenBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- RAM -->
+                                <StackPanel x:Name="RamCol" Width="34" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,4,0">
+                                    <TextBlock Text="RAM" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Center"
+                                               Foreground="#D8E2F0" LineHeight="9.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <TextBlock x:Name="RamText" Text="0%" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="{StaticResource MetricYellowBrush}" Margin="0,1,0,2"
+                                               LineHeight="12.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <Border Width="24" Height="2.5" CornerRadius="1.25" Background="#36FFFFFF" HorizontalAlignment="Center" ClipToBounds="True">
+                                        <Border x:Name="RamBar" Width="0" Height="2.5" CornerRadius="1.25" HorizontalAlignment="Left" Background="{StaticResource MetricYellowBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Disk -->
+                                <StackPanel x:Name="DiskCol" Width="34" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,6,0">
+                                    <TextBlock Text="Disk" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Center"
+                                               Foreground="#D8E2F0" LineHeight="9.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <TextBlock x:Name="DiskText" Text="0%" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="{StaticResource MetricYellowBrush}" Margin="0,1,0,2"
+                                               LineHeight="12.5" LineStackingStrategy="BlockLineHeight"/>
+                                    <Border Width="24" Height="2.5" CornerRadius="1.25" Background="#36FFFFFF" HorizontalAlignment="Center" ClipToBounds="True">
+                                        <Border x:Name="DiskBar" Width="0" Height="2.5" CornerRadius="1.25" HorizontalAlignment="Left" Background="{StaticResource MetricYellowBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Network Download / Upload -->
+                                <Grid x:Name="NetStatsPanel" Width="68" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="2,0,0,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock x:Name="NetDownArrow" Grid.Row="0" Grid.Column="0" Text="↓" FontSize="9.5" FontWeight="Bold"
+                                               Foreground="{StaticResource MetricGreenBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="NetDownText" Grid.Row="0" Grid.Column="1" Text="0 B/s"
+                                               FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="#A7F3D0" VerticalAlignment="Center"/>
+
+                                    <TextBlock x:Name="NetUpArrow" Grid.Row="1" Grid.Column="0" Text="↑" FontSize="9.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBlueBrush}" VerticalAlignment="Center" Margin="0,1,0,0"/>
+                                    <TextBlock x:Name="NetUpText" Grid.Row="1" Grid.Column="1" Text="0 B/s"
+                                               FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                                               Foreground="#BAE6FD" VerticalAlignment="Center" Margin="0,1,0,0"/>
+                                </Grid>
+
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- CONTROLS LIQUID GLASS CAPSULE: Global Mic ^ | Sound ^ | Moon -->
+            <Border x:Name="ControlsCapsule"
+                    Height="46"
+                    CornerRadius="23"
+                    Background="{StaticResource LiquidGlassFillBrush}"
+                    BorderBrush="{StaticResource LiquidGlassBorderBrush}"
+                    BorderThickness="1"
+                    MouseLeftButtonDown="OnCapsuleMouseLeftButtonDown"
+                    MouseMove="OnCapsuleMouseMove"
+                    MouseLeftButtonUp="OnCapsuleMouseLeftButtonUp"
+                    MouseRightButtonUp="OnCapsuleMouseRightButtonUp">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="ControlsShadow" BlurRadius="14" ShadowDepth="2" Opacity="0.38" Color="#000000"/>
+                </Border.Effect>
+
+                <Grid>
+                    <!-- Inner Liquid Glass Specular Sheen -->
+                    <Border x:Name="ControlsSheen" CornerRadius="22" Background="{StaticResource LiquidGlassSheenBrush}" IsHitTestVisible="False"/>
+
+                    <StackPanel x:Name="ControlsInnerStack" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="7,0,7,0">
+
+                        <!-- Subtle drag handle for Controls capsule when split from Stats -->
+                        <Grid x:Name="ControlsDragGrip" Width="8" Height="12" Margin="0,-2,0,3"
+                              VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="SizeAll" Background="Transparent"
+                              Visibility="Collapsed" RenderTransformOrigin="0.5,0.5"
+                              ToolTip="Drag along taskbar to reposition">
+                            <Grid.RenderTransform>
+                                <RotateTransform x:Name="ControlsDragGripRotate" Angle="90"/>
+                            </Grid.RenderTransform>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Grid.Row="0" Grid.Column="0" Width="2" Height="2" Fill="#55FFFFFF"/>
+                            <Ellipse Grid.Row="0" Grid.Column="1" Width="2" Height="2" Fill="#55FFFFFF"/>
+                            <Ellipse Grid.Row="1" Grid.Column="0" Width="2" Height="2" Fill="#55FFFFFF"/>
+                            <Ellipse Grid.Row="1" Grid.Column="1" Width="2" Height="2" Fill="#55FFFFFF"/>
+                            <Ellipse Grid.Row="2" Grid.Column="0" Width="2" Height="2" Fill="#55FFFFFF"/>
+                            <Ellipse Grid.Row="2" Grid.Column="1" Width="2" Height="2" Fill="#55FFFFFF"/>
+                        </Grid>
+
+                        <!-- Global Microphone Circular Glass Button + Chevron -->
+                        <Button x:Name="MicButton"
+                                Style="{StaticResource GlassCircleButton}"
+                                HorizontalAlignment="Center"
+                                Click="OnMicButtonClick"
+                                MouseWheel="OnMicMouseWheel"
+                                ToolTip="Toggle Global Microphone Mute (scroll for mic gain)">
+                            <Grid Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path x:Name="MicIcon"
+                                              Fill="#FFFFFF"
+                                              Data="{StaticResource IconMicOn}"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <!-- Subtle live voice activity indicator bar -->
+                                <Border Width="14" Height="2" CornerRadius="1"
+                                        VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                                        Margin="0,0,0,1" Background="#28FFFFFF" ClipToBounds="True">
+                                    <Border x:Name="MicLevelBar" Width="0" Height="2" CornerRadius="1"
+                                            HorizontalAlignment="Left" Background="{StaticResource MetricGreenBrush}"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="MicChevronButton"
+                                Style="{StaticResource GlassChevronButton}"
+                                Margin="1,0,4,0"
+                                Click="OnAudioChevronClick"
+                                ToolTip="Switch microphone &amp; adjust input gain">
+                            <Path x:Name="MicChevronPath" Width="7.5" Height="7.5"
+                                  Stretch="Uniform"
+                                  Fill="#D0FFFFFF"
+                                  RenderTransformOrigin="0.5,0.5"
+                                  Data="{StaticResource IconChevronUp}">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="MicChevronRotate" Angle="0"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Button>
+
+                        <!-- Sound / Speaker Circular Glass Button + Chevron -->
+                        <Button x:Name="SpeakerButton"
+                                Style="{StaticResource GlassCircleButton}"
+                                HorizontalAlignment="Center"
+                                Click="OnSpeakerButtonClick"
+                                MouseWheel="OnSpeakerMouseWheel"
+                                ToolTip="Mute / Unmute Speaker (scroll for volume)">
+                            <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path x:Name="SpeakerIcon"
+                                          Fill="#FFFFFF"
+                                          Data="{StaticResource IconSpeakerHigh}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
+                        <Button x:Name="AudioChevronButton"
+                                Style="{StaticResource GlassChevronButton}"
+                                Margin="1,0,4,0"
+                                Click="OnAudioChevronClick"
+                                ToolTip="Switch audio output &amp; adjust volume">
+                            <Path x:Name="AudioChevronPath" Width="7.5" Height="7.5"
+                                  Stretch="Uniform"
+                                  Fill="#D0FFFFFF"
+                                  RenderTransformOrigin="0.5,0.5"
+                                  Data="{StaticResource IconChevronUp}">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="AudioChevronRotate" Angle="0"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Button>
+
+                        <!-- Moon Circular Glass Button (Display, Brightness, Night Light, Keep Awake, Focus) -->
+                        <Button x:Name="MoonButton"
+                                Style="{StaticResource GlassCircleButton}"
+                                HorizontalAlignment="Center"
+                                Click="OnMoonButtonClick"
+                                MouseWheel="OnMoonMouseWheel"
+                                ToolTip="Display brightness, Night Light, Keep Awake &amp; Screen Off (scroll for brightness)">
+                            <Grid Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path x:Name="MoonIcon"
+                                              Fill="#FFFFFF"
+                                              Data="{StaticResource IconMoon}"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <!-- Subtle amber dot when Keep Awake is active -->
+                                <Ellipse x:Name="KeepAwakeIndicator"
+                                         Width="6" Height="6"
+                                         Fill="{StaticResource AccentAmberBrush}"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Top"
+                                         Margin="0,2,2,0"
+                                         Visibility="Collapsed"/>
+                            </Grid>
+                        </Button>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </Grid>
+</Window>

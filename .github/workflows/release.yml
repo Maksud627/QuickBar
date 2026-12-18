@@ -1,0 +1,59 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore & Build (Release)
+        run: dotnet build QuickBar.csproj -c Release
+
+      - name: Publish Standalone Single-File EXE
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $tag = "${{ github.ref_name }}"
+          dotnet publish QuickBar.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out-standalone
+          New-Item -ItemType Directory -Force -Path release-artifacts | Out-Null
+          Copy-Item out-standalone\QuickBar.exe "release-artifacts\QuickBar-$tag-win-x64-standalone.exe"
+
+      - name: Publish Lightweight (.NET 10) Single-File EXE
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $tag = "${{ github.ref_name }}"
+          dotnet publish QuickBar.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out-net10
+          Copy-Item out-net10\QuickBar.exe "release-artifacts\QuickBar-$tag-win-x64-net10.exe"
+
+      - name: Generate SHA256 Checksums
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          Get-ChildItem release-artifacts\*.exe | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Set-Content release-artifacts\SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/*.exe
+            release-artifacts/SHA256SUMS.txt

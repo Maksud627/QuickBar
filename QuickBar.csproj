@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Branding & Release Metadata -->
+    <AssemblyName>QuickBar</AssemblyName>
+    <RootNamespace>QuickBar</RootNamespace>
+    <Product>QuickBar</Product>
+    <Title>QuickBar — Liquid Glass Utility Bar for Windows</Title>
+    <Description>Lightweight native Windows 10/11 Liquid Glass taskbar &amp; floating pill for instant global mic mute, audio device switching, live CPU/GPU/RAM/Disk/Network monitoring, and DDC/CI display controls.</Description>
+    <Authors>Md Maksudul Haque</Authors>
+    <Company>QuickBar</Company>
+    <Copyright>Copyright © 2026 Md Maksudul Haque</Copyright>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Maksud627/QuickBar</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Maksud627/QuickBar</PackageProjectUrl>
+
+    <ApplicationIcon>Assets\QuickBar.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+</Project>

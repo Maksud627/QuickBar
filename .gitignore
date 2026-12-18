@@ -1,0 +1,21 @@
+# Build outputs
+bin/
+obj/
+publish/
+release/
+*.user
+*.suo
+*.cache
+
+# IDE & Editor files
+.vs/
+.vscode/
+.idea/
+*.sln.iml
+
+# OS & Temp files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
